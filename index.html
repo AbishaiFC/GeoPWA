@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1b26">
+  <meta name="description" content="PWA de geolocalización con seguimiento continuo y alertas de llegada.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GeoPWA">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4KNxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+
+  <title>GeoPWA</title>
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 512 512" width="34" height="34">
+          <path
+            d="M256 96c-70 0-126 56-126 126 0 92 126 218 126 218s126-126 126-218c0-70-56-126-126-126z"
+            fill="#7aa2f7" />
+          <circle cx="256" cy="220" r="48" fill="#1a1b26" />
+          <circle cx="256" cy="220" r="24" fill="#9ece6a" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>GeoPWA</h1>
+        <p>Geolocalización en tiempo real</p>
+      </div>
+    </div>
+
+    <div class="status-badge" id="statusBadge" data-state="idle" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText">Inactivo</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div id="map" class="map" aria-label="Mapa de geolocalización"></div>
+
+    <!-- Controles flotantes -->
+    <div class="controls" role="toolbar" aria-label="Controles de geolocalización">
+      <button class="btn btn-primary" id="btnLocate" type="button">
+        <span class="btn-ico" aria-hidden="true">◎</span>
+        <span class="btn-label">Ubicarme</span>
+      </button>
+      <button class="btn btn-accent" id="btnTrack" type="button" aria-pressed="false">
+        <span class="btn-ico" aria-hidden="true">➤</span>
+        <span class="btn-label">Seguir</span>
+      </button>
+      <button class="btn btn-warn" id="btnVibrate" type="button">
+        <span class="btn-ico" aria-hidden="true">〰</span>
+        <span class="btn-label">Vibrar</span>
+      </button>
+    </div>
+
+    <!-- Panel de información -->
+    <section class="panel" id="infoPanel" aria-label="Datos de posición">
+      <div class="panel-grid">
+        <div class="stat">
+          <span class="stat-label">Latitud</span>
+          <span class="stat-value" id="latValue">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Longitud</span>
+          <span class="stat-value" id="lngValue">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Precisión</span>
+          <span class="stat-value" id="accValue">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Velocidad</span>
+          <span class="stat-value" id="spdValue">—</span>
+        </div>
+        <div class="stat stat-wide">
+          <span class="stat-label">Destino</span>
+          <span class="stat-value" id="destValue">Sin destino (toca el mapa)</span>
+        </div>
+        <div class="stat stat-wide">
+          <span class="stat-label">Distancia al destino</span>
+          <span class="stat-value" id="distValue">—</span>
+        </div>
+      </div>
+      <p class="hint" id="hint">Pulsa <b>Seguir</b> para rastrear tu movimiento. Toca el mapa para fijar un destino.</p>
+    </section>
+  </main>
+
+  <!-- Toast de errores / avisos -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
