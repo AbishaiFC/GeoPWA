@@ -1,0 +1,37 @@
+{
+  "name": "GeoPWA - Geolocalización en tiempo real",
+  "short_name": "GeoPWA",
+  "description": "PWA de geolocalización con seguimiento continuo, mapa Leaflet y alertas de llegada al destino.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "es",
+  "dir": "ltr",
+  "background_color": "#1a1b26",
+  "theme_color": "#1a1b26",
+  "categories": ["navigation", "utilities", "travel"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ubicarme ahora",
+      "short_name": "Ubicarme",
+      "description": "Centrar el mapa en mi posición actual",
+      "url": "./index.html?action=locate"
+    }
+  ]
+}
