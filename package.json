@@ -1,0 +1,15 @@
+{
+  "name": "geopwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA de geolocalización con Leaflet, Service Worker y seguimiento continuo.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "tunnel": "node serve.mjs --tunnel"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}
