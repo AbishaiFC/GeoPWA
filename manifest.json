@@ -30,12 +30,21 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1440x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "GeoPWA en escritorio"
     },
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "screenshots/mobile.png",
+      "sizes": "480x1024",
+      "type": "image/png",
+      "label": "GeoPWA en móvil"
     }
   ],
   "shortcuts": [
@@ -43,7 +52,14 @@
       "name": "Ubicarme ahora",
       "short_name": "Ubicarme",
       "description": "Centrar el mapa en mi posición actual",
-      "url": "./index.html?action=locate"
+      "url": "./index.html?action=locate",
+      "icons": [
+        {
+          "src": "icons/icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

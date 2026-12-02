@@ -4,7 +4,7 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'geopwa-v3';
+const VERSION = 'geopwa-v4';
 const APP_SHELL = [
   './index.html',
   './styles.css',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
+  './icons/icon-96.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

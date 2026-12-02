@@ -13,7 +13,7 @@ PWA de geolocalización construida con **JavaScript, HTML y CSS vanilla**, [Leaf
 - **Seguimiento continuo** con `watchPosition()`.
 - Botón para **fijar destino** (tocar el mapa) y **vibración al llegar** (radio configurable).
 - Service Worker que mantiene una copia del app shell y de Leaflet 1.9.4 para uso sin conexión limitado.
-- Manifest instalable (PWA).
+- Manifest instalable (PWA), con capturas para escritorio y móvil e icono para el acceso directo.
 
 ### Caché y uso sin conexión
 
@@ -55,6 +55,9 @@ GeoPWA/
 ├─ app.js
 ├─ manifest.json
 ├─ sw.js
+├─ screenshots/
+│  ├─ desktop.png
+│  └─ mobile.png
 └─ icons/
    ├─ icon.svg
    └─ icon-maskable.svg

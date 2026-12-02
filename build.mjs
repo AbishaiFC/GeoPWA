@@ -14,6 +14,7 @@ import sharp from 'sharp';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
 const ICONS_DIR = join(ROOT, 'icons');
+const SCREENSHOTS_DIR = join(ROOT, 'screenshots');
 
 const APP_SHELL = [
   'index.html',
@@ -26,6 +27,7 @@ const APP_SHELL = [
 
 /* Iconos PNG a generar desde los SVG base */
 const ICONS = [
+  { from: 'icon.svg', to: 'icon-96.png', size: 96, maskable: false },
   { from: 'icon.svg', to: 'icon-192.png', size: 192, maskable: false },
   { from: 'icon.svg', to: 'icon-512.png', size: 512, maskable: false },
   { from: 'icon-maskable.svg', to: 'icon-maskable-512.png', size: 512, maskable: true },
@@ -68,6 +70,24 @@ async function validateManifest() {
     if (await exists(p)) ok(`icono ${icon.src} (${icon.sizes}, ${icon.purpose || 'any'})`);
     else fail(`icono no existe: ${icon.src}`);
   }
+  for (const shortcut of m.shortcuts || []) {
+    for (const icon of shortcut.icons || []) {
+      const p = icon.src.replace(/^\.?\//, '');
+      if (await exists(p)) ok(`icono de acceso directo ${icon.src} (${icon.sizes})`);
+      else fail(`icono de acceso directo no existe: ${icon.src}`);
+    }
+  }
+  for (const screenshot of m.screenshots || []) {
+    const p = screenshot.src.replace(/^\.?\//, '');
+    if (await exists(p)) ok(`captura ${screenshot.src} (${screenshot.sizes}${screenshot.form_factor ? `, ${screenshot.form_factor}` : ''})`);
+    else fail(`captura no existe: ${screenshot.src}`);
+  }
+  if (!m.screenshots || !m.screenshots.some((screenshot) => screenshot.form_factor === 'wide')) {
+    fail('Añade al menos una captura con form_factor "wide"');
+  }
+  if (!m.screenshots || !m.screenshots.some((screenshot) => screenshot.form_factor !== 'wide')) {
+    fail('Añade al menos una captura sin form_factor wide');
+  }
   if (!process.exitCode) ok('manifest.json válido');
 }
 
@@ -86,6 +106,7 @@ async function copyShell() {
     if (await exists(f)) await copyFile(join(ROOT, f), join(DIST, f));
   }
   if (existsSync(ICONS_DIR)) await cp(ICONS_DIR, join(DIST, 'icons'), { recursive: true });
+  if (existsSync(SCREENSHOTS_DIR)) await cp(SCREENSHOTS_DIR, join(DIST, 'screenshots'), { recursive: true });
   ok('dist/ listo');
 }
 
