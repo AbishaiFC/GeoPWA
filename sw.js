@@ -4,16 +4,25 @@
  * ============================================================ */
 'use strict';
 
-const VERSION = 'geopwa-v1';
+const VERSION = 'geopwa-v2';
 const APP_SHELL = [
-  './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
 ];
+const APP_SHELL_PATHS = new Set(APP_SHELL.map((path) => new URL(path, self.registration.scope).pathname));
+const LEAFLET_CDN_ORIGIN = 'https://cdn.jsdelivr.net';
+const LEAFLET_CDN_PATHS = new Set([
+  '/npm/leaflet@1.9.4/dist/leaflet.js',
+  '/npm/leaflet@1.9.4/dist/leaflet.css',
+]);
 
 /* Instalación: precachear el app shell */
 self.addEventListener('install', (event) => {
@@ -29,13 +38,62 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))
+        keys.filter((key) => key.startsWith('geopwa-') && key !== VERSION)
+          .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
 });
 
-/* Fetch: estrategia cache-first para el shell, network-first para el resto */
+function offlineResponse(request) {
+  const contentType = request.destination === 'document'
+    ? 'text/html; charset=utf-8'
+    : request.destination === 'script'
+      ? 'text/javascript; charset=utf-8'
+      : request.destination === 'style'
+        ? 'text/css; charset=utf-8'
+        : 'text/plain; charset=utf-8';
+  const body = request.destination === 'document'
+    ? '<!doctype html><meta charset="utf-8"><title>GeoPWA sin conexión</title><p>Esta página no está disponible sin conexión.</p>'
+    : '';
+
+  return new Response(body, {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': contentType, 'Cache-Control': 'no-store' },
+  });
+}
+
+async function getCached(cacheKey) {
+  try {
+    const cache = await caches.open(VERSION);
+    return await cache.match(cacheKey);
+  } catch (error) {
+    console.warn('No se pudo leer la caché de GeoPWA:', error);
+    return undefined;
+  }
+}
+
+async function fetchAndCache(request, cacheKey, cached) {
+  try {
+    const response = await fetch(request);
+    if (response.ok || response.type === 'opaque') {
+      try {
+        const cache = await caches.open(VERSION);
+        await cache.put(cacheKey, response.clone());
+      } catch (error) {
+        console.warn('No se pudo guardar el recurso en caché:', request.url, error);
+      }
+    }
+    return response;
+  } catch (error) {
+    if (cached) return cached;
+    console.warn('No se pudo cargar el recurso:', request.url, error);
+    return offlineResponse(request);
+  }
+}
+
+/* Fetch: actualizar desde red y usar la copia almacenada si falla la conexión */
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -43,42 +101,25 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // No interceptar APIs de geolocalización ni esquemas no-http
-  if (!url.protocol.startsWith('http')) return;
-
-  // App shell (mismo origen) -> cache-first con actualización en segundo plano
   if (url.origin === self.location.origin) {
+    const scopeUrl = new URL(self.registration.scope);
+    const indexUrl = new URL('index.html', scopeUrl);
+    const isAppNavigation = request.mode === 'navigate' &&
+      (url.pathname === scopeUrl.pathname || url.pathname === indexUrl.pathname);
+    const isAppShellResource = APP_SHELL_PATHS.has(url.pathname);
+
+    if (!isAppNavigation && !isAppShellResource) return;
+
+    const cacheKey = isAppNavigation ? new Request(indexUrl) : request;
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetched = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(VERSION).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetched;
-      })
+      getCached(cacheKey).then((cached) => fetchAndCache(request, cacheKey, cached))
     );
     return;
   }
 
-  // Recursos externos (tiles, Leaflet CDN) -> stale-while-revalidate
+  if (url.origin !== LEAFLET_CDN_ORIGIN || !LEAFLET_CDN_PATHS.has(url.pathname)) return;
+
   event.respondWith(
-    caches.open(VERSION).then((cache) =>
-      cache.match(request).then((cached) => {
-        const fetched = fetch(request)
-          .then((response) => {
-            if (response && (response.ok || response.type === 'opaque')) {
-              cache.put(request, response.clone());
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetched;
-      })
-    )
+    getCached(request).then((cached) => fetchAndCache(request, request, cached))
   );
 });

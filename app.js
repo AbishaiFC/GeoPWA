@@ -113,7 +113,9 @@ function onPositionSuccess(position) {
   const { latitude, longitude, accuracy, speed } = position.coords;
   handlePosition(latitude, longitude, accuracy, speed);
   setStatus(state.tracking ? 'tracking' : 'idle', state.tracking ? 'Siguiendo' : 'Listo');
-  el.hint.innerHTML = 'Posición obtenida. Pulsa <b>Seguir</b> para rastrear el movimiento. Toca el mapa para fijar un destino.';
+  el.hint.innerHTML = state.map
+    ? 'Posición obtenida. Pulsa <b>Seguir</b> para rastrear el movimiento. Toca el mapa para fijar un destino.'
+    : 'Posición obtenida. El mapa requiere conexión para cargar Leaflet.';
 }
 
 /* Callback de error */
@@ -143,6 +145,8 @@ function handlePosition(lat, lng, accuracy, speed) {
 
   // Marcador de posición
   const latlng = [lat, lng];
+  if (!state.map) return;
+
   if (!state.marker) {
     state.marker = L.marker(latlng, { icon: dotIcon('geo-dot') }).addTo(state.map);
     state.accuracyCircle = L.circle(latlng, {
@@ -201,7 +205,9 @@ function startTracking() {
   el.btnTrack.setAttribute('aria-pressed', 'true');
   el.btnTrack.querySelector('.btn-label').textContent = 'Parar';
   setStatus('tracking', 'Siguiendo');
-  el.hint.innerHTML = 'Rastreo activo. Toca el mapa para fijar un destino y activar la alerta de llegada.';
+  el.hint.innerHTML = state.map
+    ? 'Rastreo activo. Toca el mapa para fijar un destino y activar la alerta de llegada.'
+    : 'Rastreo activo. El mapa y la selección de destinos requieren conexión.';
   showToast('Seguimiento iniciado.', 'ok');
 }
 
@@ -321,7 +327,13 @@ function registerServiceWorker() {
  * Arranque
  * ============================================================ */
 function init() {
-  initMap();
+  if (typeof L === 'undefined') {
+    setStatus('error', 'Mapa no disponible');
+    el.hint.textContent = 'No se pudo cargar Leaflet. Comprueba la conexión para usar el mapa.';
+    showToast('Leaflet no está disponible. La geolocalización seguirá funcionando sin el mapa.', 'warn');
+  } else {
+    initMap();
+  }
   checkGeolocationSupport();
 
   el.btnLocate.addEventListener('click', locateMe);

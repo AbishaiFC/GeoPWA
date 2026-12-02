@@ -12,8 +12,12 @@ PWA de geolocalización construida con **JavaScript, HTML y CSS vanilla**, [Leaf
 - Opciones de precisión: `enableHighAccuracy`, `timeout`, `maximumAge`.
 - **Seguimiento continuo** con `watchPosition()`.
 - Botón para **fijar destino** (tocar el mapa) y **vibración al llegar** (radio configurable).
-- Service Worker con precache del app shell y caché runtime (cache-first / stale-while-revalidate).
+- Service Worker que mantiene una copia del app shell y de Leaflet 1.9.4 para uso sin conexión limitado.
 - Manifest instalable (PWA).
+
+### Caché y uso sin conexión
+
+El Service Worker actualiza el app shell y los archivos oficiales de Leaflet desde la red, y usa las copias guardadas si la conexión falla. No almacena solicitudes arbitrarias ni mosaicos de OpenStreetMap: el mapa requiere conexión para descargar las áreas cartográficas que aún no estén visibles. Si Leaflet no se ha cargado antes de perder la conexión, el mapa y la selección de destinos no estarán disponibles; la geolocalización seguirá mostrando coordenadas y la aplicación indicará la limitación.
 
 ## Uso
 
