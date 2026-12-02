@@ -17,7 +17,7 @@ PWA de geolocalización construida con **JavaScript, HTML y CSS vanilla**, [Leaf
 
 ### Caché y uso sin conexión
 
-El Service Worker actualiza el app shell y los archivos oficiales de Leaflet desde la red, y usa las copias guardadas si la conexión falla. No almacena solicitudes arbitrarias ni mosaicos de OpenStreetMap: el mapa requiere conexión para descargar las áreas cartográficas que aún no estén visibles. Si Leaflet no se ha cargado antes de perder la conexión, el mapa y la selección de destinos no estarán disponibles; la geolocalización seguirá mostrando coordenadas y la aplicación indicará la limitación.
+El Service Worker actualiza el app shell y los archivos oficiales de Leaflet desde la red, y usa las copias guardadas si la conexión falla. Al actualizar, limpia recursos runtime de versiones anteriores para liberar espacio; si el navegador sigue sin cuota, informa del problema y conserva la caché anterior. No almacena solicitudes arbitrarias ni mosaicos de OpenStreetMap: el mapa requiere conexión para descargar las áreas cartográficas que aún no estén visibles. Si Leaflet no se ha cargado antes de perder la conexión, el mapa y la selección de destinos no estarán disponibles; la geolocalización seguirá mostrando coordenadas y la aplicación indicará la limitación.
 
 ## Uso
 
